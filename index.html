@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>今天吃啥</title>
+    <style>
+      :root {
+        font-family:
+          system-ui,
+          -apple-system,
+          "Microsoft YaHei",
+          sans-serif;
+        color: #172b4d;
+        background: #f5f7fa;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #63bcae;
+        outline-offset: 2px;
+      }
+      .wrap {
+        max-width: 1160px;
+        padding: 0 24px;
+        margin: auto;
+      }
+      header {
+        height: 66px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #e1e8ed;
+      }
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-weight: 750;
+        font-size: 20px;
+      }
+      .brand svg {
+        width: 22px;
+        stroke: #137d70;
+        fill: none;
+        stroke-width: 2;
+      }
+      .save {
+        font-size: 13px;
+        color: #6c7d8b;
+      }
+      .heading {
+        margin: 24px 0 18px;
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 20px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e2e9ed;
+        border-radius: 16px;
+        box-shadow: 0 8px 25px #203a5010;
+        min-width: 0;
+      }
+      .stage {
+        min-height: 605px;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        padding: 24px;
+      }
+      .stage h2,
+      .panel h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      .stage p {
+        font-size: 14px;
+        color: #71818d;
+        margin: 8px 0 0;
+      }
+      .wheel-wrap {
+        width: 320px;
+        height: 320px;
+        position: relative;
+        margin: 24px auto 20px;
+      }
+      .pointer {
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2;
+        width: 0;
+        height: 0;
+        border-left: 11px solid transparent;
+        border-right: 11px solid transparent;
+        border-top: 21px solid #172b4d;
+      }
+      .spinner {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 8px solid white;
+        box-shadow:
+          0 0 0 1px #d9e3e8,
+          0 10px 25px #142f401c;
+        transition: transform 0.9s cubic-bezier(0.14, 0.7, 0.15, 1);
+        position: relative;
+      }
+      .spinner:after {
+        content: "";
+        position: absolute;
+        inset: 42%;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 2px 10px #172b4d2b;
+      }
+      .orb {
+        text-align: center;
+        min-height: 64px;
+        width: 100%;
+      }
+      .result {
+        font-size: 30px;
+        font-weight: 750;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+      }
+      .hint {
+        font-size: 13px;
+        color: #71818d;
+        margin-top: 7px;
+      }
+      .draw {
+        border: 0;
+        background: #137d70;
+        color: white;
+        border-radius: 9px;
+        min-width: 200px;
+        min-height: 48px;
+        font-weight: 700;
+        margin-top: 12px;
+      }
+      .draw:hover:not(:disabled) {
+        background: #096c61;
+      }
+      .draw:active:not(:disabled) {
+        background: #07594f;
+      }
+      .panel {
+        height: 605px;
+        display: flex;
+        flex-direction: column;
+        padding: 22px;
+      }
+      .panelhead {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .count {
+        font-size: 13px;
+        color: #7a8a96;
+        margin-right: auto;
+      }
+      .equalize {
+        background: #edf7f4;
+        color: #137d70;
+        border: 0;
+        border-radius: 7px;
+        padding: 0 13px;
+        min-height: 44px;
+        font-weight: 650;
+      }
+      .add {
+        display: flex;
+        gap: 8px;
+        margin: 15px 0 0;
+      }
+      .add input {
+        flex: 1;
+        min-width: 0;
+        height: 46px;
+        border: 1px solid #dce5e9;
+        border-radius: 8px;
+        padding: 0 12px;
+        color: #172b4d;
+      }
+      .add button {
+        width: 46px;
+        min-height: 46px;
+        border: 0;
+        background: #137d70;
+        color: white;
+        border-radius: 8px;
+        font-size: 24px;
+      }
+      .message {
+        font-size: 13px;
+        color: #ad523e;
+        min-height: 18px;
+        margin: 6px 0;
+        overflow-wrap: anywhere;
+      }
+      .list {
+        list-style: none;
+        padding: 0;
+        margin: 4px 0 0;
+        overflow-y: auto;
+        flex: 1;
+      }
+      .list li {
+        border-bottom: 1px solid #edf1f3;
+        padding: 5px 0;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto 44px;
+        align-items: center;
+        gap: 6px;
+        min-height: 48px;
+      }
+      .name {
+        font-weight: 600;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .weight-toggle {
+        min-height: 44px;
+        border: 0;
+        border-radius: 7px;
+        background: #f2f6f7;
+        color: #38566a;
+        padding: 0 9px;
+      }
+      .probability {
+        font-size: 13px;
+        color: #71818d;
+        min-width: 39px;
+        text-align: right;
+      }
+      .remove {
+        width: 44px;
+        height: 44px;
+        border: 0;
+        background: none;
+        color: #94a2aa;
+        border-radius: 7px;
+      }
+      .remove:hover {
+        background: #fceeea;
+        color: #bd604d;
+      }
+      .remove svg {
+        width: 18px;
+        height: 18px;
+        vertical-align: middle;
+      }
+      .is-selected .row {
+        background: #eaf8f3;
+        border-radius: 8px;
+      }
+      .selected-label {
+        font-size: 12px;
+        color: #137d70;
+        margin-left: 6px;
+      }
+      .editor {
+        padding: 4px 8px 12px;
+        display: grid;
+        grid-template-columns: minmax(150px, 1fr) 70px;
+        gap: 8px;
+        align-items: center;
+      }
+      .editor[hidden] {
+        display: none;
+      }
+      .weight-slider {
+        width: 100%;
+        height: 44px;
+        accent-color: #137d70;
+      }
+      .weight-input {
+        width: 70px;
+        height: 44px;
+        text-align: center;
+        border: 1px solid #dce5e9;
+        border-radius: 7px;
+      }
+      .editor-note {
+        grid-column: 1/-1;
+        font-size: 12px;
+        color: #71818d;
+      }
+      .weight-error {
+        grid-column: 1/-1;
+        color: #ad523e;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      .undo {
+        align-self: flex-start;
+        background: #edf7f4;
+        color: #137d70;
+        border: 0;
+        border-radius: 7px;
+        min-height: 44px;
+        padding: 0 12px;
+      }
+      .foot {
+        font-size: 12px;
+        color: #8a9ba5;
+        padding: 18px 0 30px;
+      }
+      @media (max-width: 750px) {
+        .wrap {
+          padding: 0 16px;
+        }
+        header {
+          height: 56px;
+        }
+        .heading {
+          font-size: 18px;
+          margin: 16px 0 12px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .stage {
+          min-height: 0;
+          padding: 16px;
+        }
+        .stage h2 {
+          font-size: 17px;
+        }
+        .stage p {
+          margin-top: 3px;
+        }
+        .wheel-wrap {
+          width: 240px;
+          height: 240px;
+          margin: 15px auto 12px;
+        }
+        .result {
+          font-size: 24px;
+        }
+        .orb {
+          min-height: 48px;
+        }
+        .draw {
+          margin-top: 6px;
+        }
+        .panel {
+          height: auto;
+          max-height: none;
+          padding: 16px;
+        }
+        .list {
+          max-height: none;
+        }
+        .foot {
+          padding-top: 14px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+      .wheel-labels {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+      }
+      .wheel-labels text {
+        fill: #172b4d;
+        font-size: 14px;
+        font-weight: 650;
+        text-anchor: middle;
+        dominant-baseline: middle;
+      }
+      .wheel-empty {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 3;
+        background: #fff;
+        border-radius: 50%;
+        width: 84px;
+        height: 84px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        font-size: 13px;
+        color: #657b87;
+      }
+      .wheel-empty[hidden] {
+        display: none;
+      }
+      .name-wrap {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .swatch {
+        flex: none;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+      }
+      .zero-label {
+        font-size: 12px;
+        color: #71818d;
+      }
+      .result {
+        max-height: 170px;
+        overflow: auto;
+      }
+      @media (max-width: 750px) {
+        .wheel-labels text {
+          font-size: 16px;
+        }
+      }
+
+      button {
+        touch-action: manipulation;
+      }
+      button:active:not(:disabled) {
+        filter: brightness(0.91);
+      }
+      .mobile-tabs {
+        display: none;
+      }
+      @media (max-width: 899px) {
+        body {
+          min-height: 100vh;
+          min-height: 100svh;
+        }
+        .wrap {
+          padding: 0 16px calc(76px + env(safe-area-inset-bottom, 0px));
+        }
+        header {
+          height: 50px;
+        }
+        .heading {
+          font-size: 16px;
+          margin: 10px 0;
+        }
+        .layout {
+          display: block;
+        }
+        .stage,
+        .panel {
+          height: auto;
+          min-height: 0;
+        }
+        .stage {
+          padding: 10px 14px;
+        }
+        .stage h2 {
+          font-size: 16px;
+        }
+        .stage p {
+          margin: 2px 0;
+          font-size: 13px;
+        }
+        .wheel-wrap {
+          width: min(240px, 36vh, calc(100vw - 64px));
+          width: min(240px, 36svh, calc(100vw - 64px));
+          height: auto;
+          aspect-ratio: 1;
+          margin: 10px auto;
+        }
+        .orb {
+          min-height: 48px;
+        }
+        .result {
+          font-size: 23px;
+        }
+        .hint {
+          margin-top: 3px;
+        }
+        .draw {
+          min-height: 48px;
+          margin-top: 6px;
+        }
+        .panel {
+          padding: 16px;
+          max-height: none;
+        }
+        .list {
+          max-height: none;
+          overflow: visible;
+        }
+        .add input,
+        .weight-input {
+          font-size: 16px;
+        }
+        .mobile-tabs {
+          position: fixed;
+          z-index: 10;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          display: flex;
+          background: #fff;
+          border-top: 1px solid #e1e8ed;
+          padding: 4px 12px calc(4px + env(safe-area-inset-bottom, 0px));
+          box-shadow: 0 -5px 20px #172b4d0b;
+        }
+        .mobile-tabs button {
+          width: 50%;
+          min-height: 48px;
+          border: 0;
+          background: transparent;
+          color: #778a95;
+          font-weight: 650;
+          border-radius: 8px;
+        }
+        .mobile-tabs button[aria-selected="true"] {
+          color: #137d70;
+          background: #edf7f4;
+        }
+        .mobile-tabs span {
+          font-size: 12px;
+        }
+        .foot {
+          display: none;
+        }
+        [role="tabpanel"][hidden] {
+          display: none;
+        }
+        .editor {
+          scroll-margin-bottom: 110px;
+        }
+      }
+      @media (min-width: 900px) {
+        [role="tabpanel"][hidden] {
+          display: flex;
+        }
+      }
+      button, input[type="range"] { -webkit-tap-highlight-color: transparent; }
+      .mobile-tabs button:active { background: #dcefe9; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 2v7a4 4 0 0 0 4 4M7 2v20M11 2v7a4 4 0 0 1-4 4M18 22V2c-2 0-4 3-4 7v3h4"
+            /></svg
+          >今天吃啥
+        </div>
+        <div class="save" id="status" aria-live="polite">自动保存到此设备</div>
+      </header>
+      <h1 class="heading">把今天的选择，交给一点好运</h1>
+      <main class="layout">
+        <section
+          class="card stage"
+          id="panel-draw"
+          role="tabpanel"
+          aria-labelledby="tab-draw"
+        >
+          <h2>今天吃什么？</h2>
+          <p>转一转，让选择轻松一点</p>
+          <div class="wheel-wrap" id="spinner">
+            <div class="pointer" aria-hidden="true"></div>
+            <div
+              id="wheel-disc"
+              class="spinner"
+              aria-label="按权重分配的转盘"
+            ></div>
+            <div id="wheel-empty" class="wheel-empty" hidden></div>
+          </div>
+          <div id="orb" class="orb">
+            <div id="result" class="result" aria-live="polite">
+              准备好了吗？
+            </div>
+            <div id="hint" class="hint"></div>
+          </div>
+          <button id="draw" class="draw">帮我选</button>
+        </section>
+        <section
+          class="card panel"
+          id="panel-list"
+          role="tabpanel"
+          aria-labelledby="tab-list"
+        >
+          <div class="panelhead">
+            <h2>候选清单</h2>
+            <span id="count" class="count"></span
+            ><button id="equalize" class="equalize">等权</button>
+          </div>
+          <form id="form" class="add">
+            <input
+              id="input"
+              maxlength="80"
+              placeholder="添加想吃的美食或餐厅"
+              aria-label="添加美食或餐厅"
+              aria-describedby="message"
+              autocomplete="off"
+            /><button type="submit" aria-label="添加">+</button>
+          </form>
+          <div id="message" class="message" aria-live="polite"></div>
+          <button id="undo" class="undo" hidden>撤销删除</button>
+          <ul id="list" class="list"></ul>
+        </section>
+      </main>
+      <nav class="mobile-tabs" role="tablist" aria-label="页面视图">
+        <button
+          id="tab-draw"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-draw"
+        >
+          抽一抽</button
+        ><button
+          id="tab-list"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-list"
+        >
+          我的清单 <span id="tab-count"></span>
+        </button>
+      </nav>
+      <div class="foot">
+        权重范围 0–1，最多两位小数；权重为 0 的选项暂不参与。
+      </div>
+    </div>
+    <script>
+      (() => {
+        "use strict";
+        const defaults = [
+            "西北面食",
+            "赵发达",
+            "牛肉粿条",
+            "及第粉",
+            "荔银",
+            "银记",
+          ],
+          key = "what-to-eat-v3",
+          $ = (id) => document.getElementById(id),
+          list = $("list"),
+          input = $("input"),
+          draw = $("draw"),
+          result = $("result"),
+          message = $("message"),
+          spinner = $("wheel-disc");
+        const validName = (n) =>
+          typeof n === "string" && n.trim() && n.length <= 80;
+        const valid = (a, max) =>
+          Array.isArray(a) &&
+          a.every(
+            (x) =>
+              x &&
+              validName(x.name) &&
+              typeof x.weight === "number" &&
+              Number.isFinite(x.weight) &&
+              x.weight >= 0 &&
+              x.weight <= max &&
+              Math.abs(
+                x.weight * (max === 1 ? 100 : 1) -
+                  Math.round(x.weight * (max === 1 ? 100 : 1)),
+              ) < 1e-8,
+          ) &&
+          new Set(a.map((x) => x.name)).size === a.length;
+        let items = defaults.map((name) => ({ name, weight: 1 })),
+          problem = false,
+          migrated = false;
+        try {
+          let raw = localStorage.getItem(key);
+          if (raw !== null) {
+            let d = JSON.parse(raw);
+            if (d.version !== 3 || !valid(d.items, 1)) throw Error();
+            items = d.items;
+          } else {
+            let v2 = localStorage.getItem("what-to-eat-v2");
+            if (v2 !== null) {
+              let d = JSON.parse(v2);
+              if (d.version !== 2 || !valid(d.items, 100)) throw Error();
+              items = d.items.map((x) => ({
+                name: x.name,
+                weight: x.weight / 100,
+              }));
+              migrated = true;
+            } else {
+              let v1 = localStorage.getItem("what-to-eat-v1");
+              if (v1 !== null) {
+                let a = JSON.parse(v1);
+                if (
+                  !Array.isArray(a) ||
+                  !a.every(validName) ||
+                  new Set(a).size !== a.length
+                )
+                  throw Error();
+                items = a.map((name) => ({ name, weight: 1 }));
+              }
+            }
+            localStorage.setItem(key, JSON.stringify({ version: 3, items }));
+          }
+        } catch {
+          $("status").textContent = "数据无法读取，使用临时清单；原数据未覆盖";
+          problem = true;
+        }
+        if (migrated) message.textContent = "旧权重已换算为 0–1，概率不变";
+        let busy = false,
+          selected = null,
+          deleted = null,
+          openIndex = -1,
+          rotation = 0;
+        const units = (x) => Math.round(x.weight * 100),
+          sum = () => items.reduce((n, x) => n + units(x), 0),
+          pct = (x, t) =>
+            t
+              ? ((units(x) / t) * 100).toFixed(1).replace(/\.0$/, "") + "%"
+              : "0%";
+        function save() {
+          if (problem) return;
+          try {
+            localStorage.setItem(key, JSON.stringify({ version: 3, items }));
+            $("status").textContent = "自动保存到此设备";
+          } catch {
+            $("status").textContent = "保存失败，关闭后更改可能丢失";
+          }
+        }
+        function reset() {
+          selected = null;
+          rotation = 0;
+          spinner.style.transition = "none";
+          spinner.style.transform = "rotate(0deg)";
+          result.textContent = items.length ? "准备好了吗？" : "暂无选项";
+          result.style.fontSize = "";
+        }
+        function wheel() {
+          let total = sum(),
+            at = 0,
+            colors = [
+              "#a8d9ca",
+              "#f2b7a7",
+              "#f3dba1",
+              "#b9d4e6",
+              "#cfc4e7",
+              "#e4c3cf",
+            ],
+            parts = [];
+          const svg = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg",
+          );
+          svg.setAttribute("viewBox", "0 0 320 320");
+          svg.setAttribute("class", "wheel-labels");
+          svg.setAttribute("aria-hidden", "true");
+          items.forEach((x, i) => {
+            let u = units(x);
+            if (!u) return;
+            let start = (at / total) * 100;
+            const angle = ((at + u / 2) / total) * 2 * Math.PI;
+            if ((u / total) * 360 >= 12) {
+              let label = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "text",
+              );
+              label.setAttribute("x", 160 + 99 * Math.sin(angle));
+              label.setAttribute("y", 160 - 99 * Math.cos(angle));
+              label.textContent =
+                Array.from(x.name).slice(0, 6).join("") +
+                (Array.from(x.name).length > 6 ? "…" : "");
+              svg.append(label);
+            }
+            at += u;
+            parts.push(
+              colors[i % colors.length] +
+                " " +
+                start +
+                "% " +
+                (at / total) * 100 +
+                "%",
+            );
+          });
+          spinner.replaceChildren(svg);
+          $("wheel-empty").hidden = !!total;
+          $("wheel-empty").textContent = items.length ? "调高权重" : "添加候选";
+          spinner.style.background = parts.length
+            ? "conic-gradient(" + parts.join(",") + ")"
+            : "#e9eef0";
+          spinner.setAttribute(
+            "aria-label",
+            total ? "按权重分配的转盘" : "没有可抽取的选项",
+          );
+        }
+        function refresh(skip) {
+          let t = sum();
+          wheel();
+          $("hint").textContent = !items.length
+            ? "先添加候选"
+            : !t
+              ? "所有权重为 0，请调整后抽取"
+              : "按权重比例抽取";
+          draw.disabled = busy || !t;
+          draw.textContent = busy
+            ? "正在挑选…"
+            : selected
+              ? "再选一次"
+              : "帮我选";
+          $("equalize").disabled = busy || !items.length;
+          input.disabled = busy;
+          $("form").querySelector("button").disabled = busy;
+          $("undo").disabled = busy;
+          list.querySelectorAll("li").forEach((li, i) => {
+            let x = items[i];
+            if (!x) return;
+            li.classList.toggle("is-selected", x.name === selected);
+            let badge = li.querySelector(".selected-label");
+            badge.hidden = x.name !== selected;
+            li.querySelector(".probability").textContent = pct(x, t);
+            li.querySelector(".swatch").style.background = units(x)
+              ? [
+                  "#a8d9ca",
+                  "#f2b7a7",
+                  "#f3dba1",
+                  "#b9d4e6",
+                  "#cfc4e7",
+                  "#e4c3cf",
+                ][i % 6]
+              : "#d2dadd";
+            li.querySelector(".zero-label").hidden = !!units(x);
+            let n = li.querySelector(".weight-input");
+            if (n !== skip) n.value = x.weight;
+            li.querySelector(".weight-slider").value = x.weight;
+            li.querySelector(".weight-toggle").textContent = "权重 " + x.weight;
+            li.querySelectorAll("button,input").forEach(
+              (el) => (el.disabled = busy),
+            );
+          });
+        }
+        let activeTab = "draw";
+        function setTab(tab) {
+          activeTab = tab;
+          const mobile = matchMedia("(max-width:899px)").matches;
+          $("panel-draw").hidden = mobile && tab !== "draw";
+          $("panel-list").hidden = mobile && tab !== "list";
+          $("tab-draw").setAttribute("aria-selected", String(tab === "draw"));
+          $("tab-list").setAttribute("aria-selected", String(tab === "list"));
+        }
+        $("tab-draw").onclick = () => setTab("draw");
+        $("tab-list").onclick = () => setTab("list");
+        window.addEventListener("resize", () => setTab(activeTab));
+        setTab("draw");
+        function render() {
+          list.replaceChildren();
+          $("count").textContent = items.length + " 项";
+          $("tab-count").textContent = "(" + items.length + ")";
+          items.forEach((x, i) => {
+            let li = document.createElement("li"),
+              row = document.createElement("div"),
+              name = document.createElement("span"),
+              badge = document.createElement("span"),
+              toggle = document.createElement("button"),
+              prob = document.createElement("span"),
+              del = document.createElement("button"),
+              edit = document.createElement("div"),
+              range = document.createElement("input"),
+              number = document.createElement("input"),
+              note = document.createElement("span"),
+              err = document.createElement("span");
+            row.className = "row";
+            name.className = "name";
+            name.textContent = x.name;
+            badge.className = "selected-label";
+            badge.textContent = "已选中";
+            const nameWrap = document.createElement("span"),
+              swatch = document.createElement("span"),
+              zero = document.createElement("span");
+            nameWrap.className = "name-wrap";
+            swatch.className = "swatch";
+            swatch.setAttribute("aria-hidden", "true");
+            zero.className = "zero-label";
+            zero.textContent = "不参与";
+            nameWrap.append(swatch, name, badge, zero);
+            toggle.type = "button";
+            toggle.className = "weight-toggle";
+            toggle.setAttribute("aria-expanded", String(openIndex === i));
+            toggle.setAttribute("aria-label", "编辑 " + x.name + " 的权重");
+            prob.className = "probability";
+            del.type = "button";
+            del.className = "remove";
+            del.setAttribute("aria-label", "删除 " + x.name);
+            del.innerHTML =
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg>';
+            edit.className = "editor";
+            edit.hidden = openIndex !== i;
+            range.type = "range";
+            range.min = "0";
+            range.max = "1";
+            range.step = ".01";
+            range.className = "weight-slider";
+            range.setAttribute("aria-label", x.name + " 的权重滑条");
+            number.type = "number";
+            number.min = "0";
+            number.max = "1";
+            number.step = ".01";
+            number.className = "weight-input";
+            number.setAttribute("aria-label", x.name + " 的权重");
+            number.setAttribute("aria-describedby", "err" + i);
+            note.className = "editor-note";
+            note.textContent = "0–1，最多两位小数；0 不参与";
+            err.className = "weight-error";
+            err.id = "err" + i;
+            err.setAttribute("aria-live", "polite");
+            toggle.onclick = () => {
+              if (busy) return;
+              openIndex = openIndex === i ? -1 : i;
+              render();
+              list.querySelectorAll(".weight-toggle")[i].focus();
+            };
+            del.onclick = () => {
+              deleted = { item: { ...x }, index: i };
+              items.splice(i, 1);
+              openIndex = -1;
+              reset();
+              save();
+              render();
+              $("undo").hidden = false;
+              message.textContent = "已删除 " + x.name;
+              (
+                list.querySelectorAll(".remove")[
+                  Math.min(i, items.length - 1)
+                ] || input
+              ).focus();
+            };
+            function change(v, skip) {
+              x.weight = v;
+              reset();
+              save();
+              refresh(skip);
+            }
+            range.oninput = () => change(Number(range.value));
+            number.oninput = () => {
+              let raw = number.value;
+              if (!/^(?:0(?:\.\d{0,2})?|1(?:\.0{0,2})?)$/.test(raw)) {
+                number.setAttribute("aria-invalid", "true");
+                err.textContent = "请输入 0–1 之间最多两位小数";
+                return;
+              }
+              number.removeAttribute("aria-invalid");
+              err.textContent = "";
+              change(Number(raw), number);
+            };
+            number.onblur = () => {
+              if (number.hasAttribute("aria-invalid")) {
+                number.value = x.weight;
+                number.removeAttribute("aria-invalid");
+                err.textContent = "已恢复上次有效权重";
+              }
+            };
+            row.append(nameWrap, toggle, prob, del);
+            edit.append(range, number, note, err);
+            li.append(row, edit);
+            list.append(li);
+          });
+          refresh();
+        }
+        function random(n) {
+          const max = 4294967296,
+            limit = max - (max % n),
+            a = new Uint32Array(1);
+          do {
+            crypto.getRandomValues(a);
+          } while (a[0] >= limit);
+          return a[0] % n;
+        }
+        $("form").onsubmit = (e) => {
+          e.preventDefault();
+          if (busy) return;
+          let n = input.value.trim();
+          if (!n || items.some((x) => x.name === n)) {
+            message.textContent = n
+              ? "这道美食已经在清单里了。"
+              : "请输入美食名称。";
+            input.setAttribute("aria-invalid", "true");
+            return;
+          }
+          input.removeAttribute("aria-invalid");
+          items.push({ name: n, weight: 1 });
+          input.value = "";
+          reset();
+          save();
+          render();
+          message.textContent = "已添加 " + n + "，权重为 1";
+        };
+        $("undo").onclick = () => {
+          if (!deleted || busy) return;
+          if (items.some((x) => x.name === deleted.item.name)) {
+            message.textContent = "该选项已在清单中，无法撤销。";
+            return;
+          }
+          items.splice(Math.min(deleted.index, items.length), 0, deleted.item);
+          deleted = null;
+          $("undo").hidden = true;
+          reset();
+          save();
+          render();
+          message.textContent = "已恢复删除的选项";
+          input.focus();
+        };
+        $("equalize").onclick = () => {
+          if (busy) return;
+          items.forEach((x) => (x.weight = 1));
+          reset();
+          save();
+          render();
+          message.textContent = "已将所有权重设为 1";
+        };
+        draw.onclick = () => {
+          let total = sum();
+          if (busy || !total) return;
+          let r;
+          try {
+            r = random(total);
+          } catch {
+            message.textContent = "无法获取随机数，请使用现代浏览器。";
+            return;
+          }
+          let start = 0,
+            chosen;
+          for (const x of items) {
+            let u = units(x);
+            if (r < start + u) {
+              chosen = x;
+              break;
+            }
+            start += u;
+          }
+          let angle = ((start + units(chosen) / 2) / total) * 360;
+          let current = ((rotation % 360) + 360) % 360,
+            target = (((360 - angle) % 360) + 360) % 360;
+          rotation += 720 + ((target - current + 360) % 360);
+          busy = true;
+          selected = null;
+          refresh();
+          result.textContent = "正在挑选…";
+          spinner.style.transition = matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches
+            ? "none"
+            : "transform .9s cubic-bezier(.14,.7,.15,1)";
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+            spinner.style.transform = "rotate(" + rotation + "deg)";
+          else
+            requestAnimationFrame(
+              () => (spinner.style.transform = "rotate(" + rotation + "deg)"),
+            );
+          setTimeout(
+            () => {
+              busy = false;
+              selected = chosen.name;
+              result.textContent = "今天吃：" + chosen.name;
+              result.style.fontSize =
+                chosen.name.length > 40
+                  ? "18px"
+                  : chosen.name.length > 20
+                    ? "22px"
+                    : "";
+              refresh();
+            },
+            matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900,
+          );
+        };
+        render();
+      })();
+    </script>
+  </body>
+</html>
